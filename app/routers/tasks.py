@@ -1,4 +1,3 @@
-
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -8,20 +7,16 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Task
-from app.schemas import TaskCreate, TaskUpdate, TaskRead
+from app.schemas import TaskCreate, TaskRead, TaskUpdate
 
-
-router = APIRouter(
-    prefix="/v1/tasks",
-    tags=["Tasks"]
-)
+router = APIRouter(prefix="/v1/tasks", tags=["Tasks"])
 
 
 @router.get("/", response_model=list[TaskRead])
 def get_tasks(
     project_id: int | None = None,
     status: Literal["open", "in_progress", "done"] | None = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     query = select(Task).order_by(Task.id)
 
@@ -45,11 +40,7 @@ def get_task(task_id: int, db: Session = Depends(get_db)):
     return task
 
 
-@router.post(
-    "/",
-    response_model=TaskRead,
-    status_code=status.HTTP_201_CREATED
-)
+@router.post("/", response_model=TaskRead, status_code=status.HTTP_201_CREATED)
 def create_task(data: TaskCreate, db: Session = Depends(get_db)):
     task = Task(**data.model_dump())
 
@@ -61,19 +52,14 @@ def create_task(data: TaskCreate, db: Session = Depends(get_db)):
     except IntegrityError:
         db.rollback()
         raise HTTPException(
-            status_code=409,
-            detail="Project, assignee or label does not exist"
+            status_code=409, detail="Project, assignee or label does not exist"
         )
 
     return task
 
 
 @router.patch("/{task_id}", response_model=TaskRead)
-def update_task(
-    task_id: int,
-    data: TaskUpdate,
-    db: Session = Depends(get_db)
-):
+def update_task(task_id: int, data: TaskUpdate, db: Session = Depends(get_db)):
     task = db.get(Task, task_id)
 
     if task is None:
@@ -88,8 +74,7 @@ def update_task(
     except IntegrityError:
         db.rollback()
         raise HTTPException(
-            status_code=409,
-            detail="Task data conflicts with database constraints"
+            status_code=409, detail="Task data conflicts with database constraints"
         )
 
     return task

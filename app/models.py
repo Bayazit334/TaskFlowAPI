@@ -1,13 +1,12 @@
-
 from datetime import datetime
 
 from sqlalchemy import (
     CheckConstraint,
+    DateTime,
     ForeignKey,
     Integer,
     String,
     Text,
-    DateTime,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship

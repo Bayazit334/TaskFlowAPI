@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from typing import Literal
 
@@ -10,6 +9,7 @@ class ORMModel(BaseModel):
 
 
 # USERS
+
 
 class UserCreate(BaseModel):
     email: str = Field(max_length=255)
@@ -40,6 +40,7 @@ class UserRead(ORMModel):
 
 # PROJECTS
 
+
 class ProjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     description: str | None = None
@@ -66,6 +67,7 @@ class ProjectRead(ORMModel):
 
 # LABELS
 
+
 class LabelCreate(BaseModel):
     name: str = Field(min_length=1, max_length=64)
     color: str = Field(default="#6b7280", pattern=r"^#[0-9A-Fa-f]{6}$")
@@ -73,10 +75,7 @@ class LabelCreate(BaseModel):
 
 class LabelUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=64)
-    color: str | None = Field(
-        default=None,
-        pattern=r"^#[0-9A-Fa-f]{6}$"
-    )
+    color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
 
     @field_validator("name", "color", mode="before")
     @classmethod
@@ -93,6 +92,7 @@ class LabelRead(ORMModel):
 
 
 # TASKS
+
 
 class TaskCreate(BaseModel):
     project_id: int
@@ -113,10 +113,7 @@ class TaskUpdate(BaseModel):
     status: Literal["open", "in_progress", "done"] | None = None
     priority: Literal["low", "medium", "high"] | None = None
 
-    @field_validator(
-        "project_id", "title", "status", "priority",
-        mode="before"
-    )
+    @field_validator("project_id", "title", "status", "priority", mode="before")
     @classmethod
     def validate_required_fields(cls, value):
         if value is None:
@@ -138,6 +135,7 @@ class TaskRead(ORMModel):
 
 
 # COMMENTS
+
 
 class CommentCreate(BaseModel):
     task_id: int

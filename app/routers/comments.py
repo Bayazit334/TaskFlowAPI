@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -6,20 +5,13 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Comment
-from app.schemas import CommentCreate, CommentUpdate, CommentRead
+from app.schemas import CommentCreate, CommentRead, CommentUpdate
 
-
-router = APIRouter(
-    prefix="/v1/comments",
-    tags=["Comments"]
-)
+router = APIRouter(prefix="/v1/comments", tags=["Comments"])
 
 
 @router.get("/", response_model=list[CommentRead])
-def get_comments(
-    task_id: int | None = None,
-    db: Session = Depends(get_db)
-):
+def get_comments(task_id: int | None = None, db: Session = Depends(get_db)):
     query = select(Comment).order_by(Comment.id)
 
     if task_id is not None:
@@ -39,11 +31,7 @@ def get_comment(comment_id: int, db: Session = Depends(get_db)):
     return comment
 
 
-@router.post(
-    "/",
-    response_model=CommentRead,
-    status_code=status.HTTP_201_CREATED
-)
+@router.post("/", response_model=CommentRead, status_code=status.HTTP_201_CREATED)
 def create_comment(data: CommentCreate, db: Session = Depends(get_db)):
     comment = Comment(**data.model_dump())
 
@@ -54,20 +42,13 @@ def create_comment(data: CommentCreate, db: Session = Depends(get_db)):
         db.refresh(comment)
     except IntegrityError:
         db.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="Task or author does not exist"
-        )
+        raise HTTPException(status_code=409, detail="Task or author does not exist")
 
     return comment
 
 
 @router.patch("/{comment_id}", response_model=CommentRead)
-def update_comment(
-    comment_id: int,
-    data: CommentUpdate,
-    db: Session = Depends(get_db)
-):
+def update_comment(comment_id: int, data: CommentUpdate, db: Session = Depends(get_db)):
     comment = db.get(Comment, comment_id)
 
     if comment is None:
@@ -82,8 +63,7 @@ def update_comment(
     except IntegrityError:
         db.rollback()
         raise HTTPException(
-            status_code=409,
-            detail="Comment data conflicts with database constraints"
+            status_code=409, detail="Comment data conflicts with database constraints"
         )
 
     return comment

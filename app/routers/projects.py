@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -6,13 +5,9 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Project
-from app.schemas import ProjectCreate, ProjectUpdate, ProjectRead
+from app.schemas import ProjectCreate, ProjectRead, ProjectUpdate
 
-
-router = APIRouter(
-    prefix="/v1/projects",
-    tags=["Projects"]
-)
+router = APIRouter(prefix="/v1/projects", tags=["Projects"])
 
 
 @router.get("/", response_model=list[ProjectRead])
@@ -31,11 +26,7 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
     return project
 
 
-@router.post(
-    "/",
-    response_model=ProjectRead,
-    status_code=status.HTTP_201_CREATED
-)
+@router.post("/", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
 def create_project(data: ProjectCreate, db: Session = Depends(get_db)):
     project = Project(**data.model_dump())
 
@@ -47,11 +38,7 @@ def create_project(data: ProjectCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{project_id}", response_model=ProjectRead)
-def update_project(
-    project_id: int,
-    data: ProjectUpdate,
-    db: Session = Depends(get_db)
-):
+def update_project(project_id: int, data: ProjectUpdate, db: Session = Depends(get_db)):
     project = db.get(Project, project_id)
 
     if project is None:

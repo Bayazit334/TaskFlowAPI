@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -6,13 +5,9 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Label
-from app.schemas import LabelCreate, LabelUpdate, LabelRead
+from app.schemas import LabelCreate, LabelRead, LabelUpdate
 
-
-router = APIRouter(
-    prefix="/v1/labels",
-    tags=["Labels"]
-)
+router = APIRouter(prefix="/v1/labels", tags=["Labels"])
 
 
 @router.get("/", response_model=list[LabelRead])
@@ -31,11 +26,7 @@ def get_label(label_id: int, db: Session = Depends(get_db)):
     return label
 
 
-@router.post(
-    "/",
-    response_model=LabelRead,
-    status_code=status.HTTP_201_CREATED
-)
+@router.post("/", response_model=LabelRead, status_code=status.HTTP_201_CREATED)
 def create_label(data: LabelCreate, db: Session = Depends(get_db)):
     label = Label(**data.model_dump())
 
@@ -47,19 +38,14 @@ def create_label(data: LabelCreate, db: Session = Depends(get_db)):
     except IntegrityError:
         db.rollback()
         raise HTTPException(
-            status_code=409,
-            detail="Label with this name already exists"
+            status_code=409, detail="Label with this name already exists"
         )
 
     return label
 
 
 @router.patch("/{label_id}", response_model=LabelRead)
-def update_label(
-    label_id: int,
-    data: LabelUpdate,
-    db: Session = Depends(get_db)
-):
+def update_label(label_id: int, data: LabelUpdate, db: Session = Depends(get_db)):
     label = db.get(Label, label_id)
 
     if label is None:
@@ -74,8 +60,7 @@ def update_label(
     except IntegrityError:
         db.rollback()
         raise HTTPException(
-            status_code=409,
-            detail="Label name already exists or data conflicts"
+            status_code=409, detail="Label name already exists or data conflicts"
         )
 
     return label
